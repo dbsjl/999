@@ -283,12 +283,16 @@ int main(void) {
                 draw_screen(selected);
                 sceUtilityLoadNetModule(PSP_NET_MODULE_COMMON);
                 sceUtilityLoadNetModule(PSP_NET_MODULE_INET);
+                sceUtilityLoadNetModule(PSP_NET_MODULE_PARSEURI);
+                sceUtilityLoadNetModule(PSP_NET_MODULE_PARSEHTTP);
                 sceUtilityLoadNetModule(PSP_NET_MODULE_HTTP);
                 if (pspSdkInetInit() == 0 && run_netconf() == 0) net_ok = 1;
                 if (net_ok) download_video();
                 else set_status("Network setup failed or cancelled.");
                 pspSdkInetTerm();
                 sceUtilityUnloadNetModule(PSP_NET_MODULE_HTTP);
+                sceUtilityUnloadNetModule(PSP_NET_MODULE_PARSEHTTP);
+                sceUtilityUnloadNetModule(PSP_NET_MODULE_PARSEURI);
                 sceUtilityUnloadNetModule(PSP_NET_MODULE_INET);
                 sceUtilityUnloadNetModule(PSP_NET_MODULE_COMMON);
             }
