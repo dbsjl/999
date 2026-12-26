@@ -78,6 +78,9 @@ def info(url: str = Query(..., min_length=12, max_length=2048)):
 @app.get("/api/video/{video_id}")
 def video(video_id: str, url: str = Query(..., min_length=12, max_length=2048)):
     url = validate_public_vk_url(url)
+    expected_id = hashlib.sha256(url.encode("utf-8")).hexdigest()
+    if video_id != expected_id:
+        raise HTTPException(status_code=400, detail="Video id does not match the supplied VK URL.")
     target = cache_path(video_id)
     if target.exists() and time.time() - target.stat().st_mtime > MAX_CACHE_AGE:
         target.unlink(missing_ok=True)
