@@ -31,16 +31,16 @@ The relay converts video to 480x272 H.264 Baseline and AAC-LC MP4. The current P
 
 ## Build
 
-Install PSPSDK, then run:
+Install PSPSDK and ensure its compiler tools are on `PATH`, then run:
 
 ```sh
 make
 ```
 
-The CI build uses the official `ghcr.io/pspdev/pspsdk:latest` container image. To build locally with Docker:
+The CI build uses the official `ghcr.io/pspdev/pspsdk:latest` container image. To build locally with Docker, the command below discovers the SDK and compiler paths inside the image:
 
 ```sh
-docker run --rm -v "$PWD:/project" -w /project ghcr.io/pspdev/pspsdk:latest sh -lc "make clean && make PSPSDK=/usr/local/pspdev/psp"
+docker run --rm -v "$PWD:/project" -w /project ghcr.io/pspdev/pspsdk:latest sh -lc 'SDK_MAK="$(find / -path "*/lib/build.mak" -print -quit 2>/dev/null)"; PSP_GCC="$(find / -type f -name psp-gcc -print -quit 2>/dev/null)"; test -n "$SDK_MAK" && test -n "$PSP_GCC"; SDK_DIR="${SDK_MAK%/lib/build.mak}"; export PATH="$(dirname "$PSP_GCC"):$PATH"; make PSPSDK="$SDK_DIR" clean; make PSPSDK="$SDK_DIR"'
 ```
 
 Expected output: `EBOOT.PBP`. Install it at:
