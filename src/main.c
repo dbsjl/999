@@ -22,6 +22,7 @@ PSP_MODULE_INFO("VK Video PSP", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER);
 
 #define OUT_FILE "ms0:/VIDEO/VKVIDEO.MP4"
+#define TEMP_FILE "ms0:/VIDEO/VKVIDEO.TMP"
 #define MAX_URL 512
 #define MAX_DOWNLOAD (512ULL * 1024ULL * 1024ULL)
 #define HTTP_BUFFER 16384
@@ -217,7 +218,7 @@ static int download_video(void) {
     if (sceHttpGetStatusCode(req, &status) < 0 || status != 200) goto cleanup;
 
     sceIoMkdir("ms0:/VIDEO", 0777);
-    file = sceIoOpen(OUT_FILE, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
+    file = sceIoOpen(TEMP_FILE, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
     if (file < 0) {
         set_status("Cannot open Memory Stick video folder.");
         goto cleanup;
@@ -242,10 +243,21 @@ static int download_video(void) {
         set_status("Relay returned an empty or invalid file.");
         goto cleanup;
     }
+    if (file >= 0) {
+        sceIoClose(file);
+        file = -1;
+    }
+    /* Keep the previous good download until the new file is complete. */
+    sceIoRemove(OUT_FILE);
+    if (sceIoRename(TEMP_FILE, OUT_FILE) < 0) {
+        set_status("Could not finalize video file.");
+        goto cleanup;
+    }
     result = 0;
     set_status("Saved! Open the PSP Video menu.");
 cleanup:
     if (file >= 0) sceIoClose(file);
+    if (result < 0) sceIoRemove(TEMP_FILE);
     if (req >= 0) sceHttpDeleteRequest(req);
     if (conn >= 0) sceHttpDeleteConnection(conn);
     if (tmpl >= 0) sceHttpDeleteTemplate(tmpl);
@@ -279,6 +291,7 @@ int main(void) {
                 } else set_status("Link entry cancelled.");
             } else {
                 int net_ok = 0;
+                int inet_initialized = 0;
                 set_status("Opening PSP network settings...");
                 draw_screen(selected);
                 sceUtilityLoadNetModule(PSP_NET_MODULE_COMMON);
@@ -286,10 +299,13 @@ int main(void) {
                 sceUtilityLoadNetModule(PSP_NET_MODULE_PARSEURI);
                 sceUtilityLoadNetModule(PSP_NET_MODULE_PARSEHTTP);
                 sceUtilityLoadNetModule(PSP_NET_MODULE_HTTP);
-                if (pspSdkInetInit() == 0 && run_netconf() == 0) net_ok = 1;
+                if (pspSdkInetInit() == 0) {
+                    inet_initialized = 1;
+                    if (run_netconf() == 0) net_ok = 1;
+                }
                 if (net_ok) download_video();
                 else set_status("Network setup failed or cancelled.");
-                pspSdkInetTerm();
+                if (inet_initialized) pspSdkInetTerm();
                 sceUtilityUnloadNetModule(PSP_NET_MODULE_HTTP);
                 sceUtilityUnloadNetModule(PSP_NET_MODULE_PARSEHTTP);
                 sceUtilityUnloadNetModule(PSP_NET_MODULE_PARSEURI);
