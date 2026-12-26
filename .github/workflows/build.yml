@@ -1,4 +1,4 @@
-name: Build PSP EBOOT
+name: Build PSP EBOOT and test relay
 
 on:
   push:
@@ -7,12 +7,29 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  relay:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install relay dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+      - name: Test URL validation
+        run: pytest -q
+      - name: Build relay container
+        run: docker build -t vk-video-psp-relay .
 
+  psp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
       - name: Build with PSPSDK
         run: |
           docker run --rm \
@@ -20,7 +37,6 @@ jobs:
             -w /src \
             pspdev/pspdev:latest \
             sh -lc "make clean || true; make"
-
       - name: Upload EBOOT.PBP
         uses: actions/upload-artifact@v4
         with:
