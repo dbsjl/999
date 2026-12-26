@@ -40,7 +40,7 @@ make
 The CI build uses the official `ghcr.io/pspdev/pspsdk:latest` container image. To build locally with Docker:
 
 ```sh
-docker run --rm -v "$PWD:/project" -w /project ghcr.io/pspdev/pspsdk:latest sh -lc "make clean && make"
+docker run --rm -v "$PWD:/project" -w /project ghcr.io/pspdev/pspsdk:latest sh -lc "make clean && make PSPSDK=/usr/local/pspdev/psp"
 ```
 
 Expected output: `EBOOT.PBP`. Install it at:
