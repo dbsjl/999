@@ -33,10 +33,10 @@ jobs:
       - name: Build with PSPSDK
         run: |
           docker run --rm \
-            -v "$PWD:/src" \
-            -w /src \
-            pspdev/pspdev:latest \
-            sh -lc "make clean || true; make"
+            -v "$PWD:/project" \
+            -w /project \
+            ghcr.io/pspdev/pspsdk:latest \
+            sh -lc "command -v psp-config && psp-config --pspsdk-path && make clean && make"
       - name: Upload EBOOT.PBP
         uses: actions/upload-artifact@v4
         with:
