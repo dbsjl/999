@@ -19,7 +19,8 @@ Check `http://localhost:8080/health`.
 
 1. `GET /api/info?url=<URL-encoded-public-VK-video-link>` resolves metadata.
 2. `GET /api/id?url=<URL-encoded-public-VK-video-link>` returns a stable cache ID.
-3. `GET /api/video/<id>?url=<URL-encoded-public-VK-video-link>` converts and returns an MP4.\n4. `GET /api/download?url=<URL-encoded-public-VK-video-link>` is the simpler endpoint used by the PSP app.
+3. `GET /api/video/<id>?url=<URL-encoded-public-VK-video-link>` converts and returns an MP4.
+4. `GET /api/download?url=<URL-encoded-public-VK-video-link>` is the simpler endpoint used by the PSP app.
 
 The first conversion may take a while. Files are cached temporarily in the container and disappear when it is removed. Put the relay behind HTTPS before using it outside your own network. Do not expose an unrestricted relay to the public internet.
 
