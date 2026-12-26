@@ -37,6 +37,12 @@ Install PSPSDK, then run:
 make
 ```
 
+The CI build uses the official `ghcr.io/pspdev/pspsdk:latest` container image. To build locally with Docker:
+
+```sh
+docker run --rm -v "$PWD:/project" -w /project ghcr.io/pspdev/pspsdk:latest sh -lc "make clean && make"
+```
+
 Expected output: `EBOOT.PBP`. Install it at:
 
 ```
