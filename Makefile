@@ -7,11 +7,10 @@ CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti
 ASFLAGS = $(CFLAGS)
 
 BUILD_PRX = 1
-PSP_FW_VERSION =  target
-LIBS =
-
-EXTRA_TARGETS = EBOOT.PBP
+PSP_FW_VERSION = 660
 PSP_EBOOT_TITLE = VK Video PSP
+
+LIBS = -lpspdebug -lpspdisplay -lpspctrl -lpspkernel
 
 PSPSDK=$(shell psp-config --pspsdk-path)
 include $(PSPSDK)/lib/build.mak
