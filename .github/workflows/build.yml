@@ -36,7 +36,7 @@ jobs:
             -v "$PWD:/project" \
             -w /project \
             ghcr.io/pspdev/pspsdk:latest \
-            sh -lc "command -v psp-config && psp-config --pspsdk-path && make clean && make"
+            sh -lc "test -f /usr/local/pspdev/psp/lib/build.mak && make clean && make PSPSDK=/usr/local/pspdev/psp"
       - name: Upload EBOOT.PBP
         uses: actions/upload-artifact@v4
         with:
