@@ -1,0 +1,25 @@
+import pytest
+from fastapi import HTTPException
+
+from relay.main import validate_public_vk_url
+
+
+@pytest.mark.parametrize("url", [
+    "https://vk.com/video-123_456",
+    "https://m.vk.com/video-123_456",
+    "https://vkvideo.ru/video-123_456",
+])
+def test_accepts_vk_https_links(url):
+    assert validate_public_vk_url(url) == url
+
+
+@pytest.mark.parametrize("url", [
+    "http://vk.com/video-1_2",
+    "https://example.com/video-1_2",
+    "https://vk.com.evil.example/video-1_2",
+    "https://user:pass@vk.com/video-1_2",
+    "https://vk.com/",
+])
+def test_rejects_unsafe_or_incomplete_links(url):
+    with pytest.raises(HTTPException):
+        validate_public_vk_url(url)
