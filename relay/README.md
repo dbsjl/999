@@ -27,7 +27,7 @@ The first conversion may take a while. Files are cached temporarily in the conta
 
 - VK's page formats and yt-dlp support can change.
 - Only public, directly playable videos are intended.
-- The PSP client does not yet call this API or play the returned MP4; that integration is a separate milestone.
+- The PSP client calls `/api/download` and saves the returned MP4 to `ms0:/VIDEO/VKVIDEO.MP4`. It does not yet include an embedded video player; open the file from the PSP Video menu.
 - This prototype has no user authentication or rate limiting. Keep it private.
 
 
