@@ -119,3 +119,11 @@ def video(video_id: str, url: str = Query(..., min_length=12, max_length=2048)):
 def video_id(url: str = Query(..., min_length=12, max_length=2048)):
     safe_url = validate_public_vk_url(url)
     return {"id": hashlib.sha256(safe_url.encode("utf-8")).hexdigest()}
+
+
+@app.get("/api/download")
+def download(url: str = Query(..., min_length=12, max_length=2048)):
+    """Resolve the cache key server-side and return a PSP-ready MP4."""
+    safe_url = validate_public_vk_url(url)
+    video_id = hashlib.sha256(safe_url.encode("utf-8")).hexdigest()
+    return video(video_id, safe_url)
