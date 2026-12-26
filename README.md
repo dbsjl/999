@@ -1,42 +1,44 @@
 # VK Video PSP
 
-Homebrew prototype for Sony PSP to browse **public VK video links without VK account login**.
+Homebrew prototype for Sony PSP focused on public VK videos without VK account login.
 
-## Current status
+## Project status
 
-This repository is a starter project, not a working VK streaming client yet.
+- [x] PSPSDK application skeleton and PSP-style menu
+- [x] Public-link-only relay prototype
+- [x] H.264 Baseline / AAC-LC MP4 conversion pipeline
+- [x] Automated checks for relay URL validation and container build
+- [ ] PSP-side network client and on-screen URL entry
+- [ ] PSP video playback integration
+- [ ] End-to-end testing on real PSP hardware
 
-- [x] PSPSDK application skeleton
-- [x] PSP controls and on-device status screen
-- [ ] Public VK link parsing
-- [ ] A small HTTPS-capable relay that resolves public video pages
-- [ ] PSP-compatible MP4/H.264/AAC stream delivery
-- [ ] Playback integration and device testing
+## Architecture
 
-## Important compatibility note
+The PSP is too old for many modern HTTPS/TLS endpoints. The optional relay in `relay/` runs on a modern computer/server: it accepts public HTTPS VK video links, uses yt-dlp without cookies or credentials to resolve available public media, then uses FFmpeg to convert it to a PSP-oriented MP4 (480x272, H.264 Baseline, AAC-LC).
 
-The PSP's built-in browser and networking stack are too old for many modern HTTPS/TLS and VK web pages. A relay service will likely be required. It must only process public videos, must not bypass private-video restrictions, DRM, or VK access controls, and should not ask for VK credentials.
+The relay intentionally rejects non-VK hosts and does not log in, access private videos, bypass DRM, or defeat age, region, or other access restrictions. Some public videos may still be unavailable because of VK changes or source restrictions.
 
-The PSP generally needs a compatible MP4 file/stream; a normal VK page URL is not itself a playable video URL. This prototype does not yet resolve or play VK videos.
+See [relay/README.md](relay/README.md) for setup and API details. Keep the relay private; it has no authentication or rate limiting yet. Use HTTPS if accessing it over a network.
 
-## Build
+## Build the PSP app
 
-Install the PSPSDK toolchain (for example, using the PSPDEV environment), then run:
+Install PSPSDK, then run:
 
 ```sh
 make
 ```
 
-The build should produce `EBOOT.PBP` in the project root. Copy it to:
+The intended output is `EBOOT.PBP`. Install it at:
 
 ```
 ms0:/PSP/GAME/VKVIDEO/EBOOT.PBP
 ```
 
-## Controls
+The current PSP executable is still an interface prototype; it does not yet call the relay or play video.
 
-- START: exit
-- CROSS: refresh the prototype status screen
+## CI
+
+GitHub Actions runs relay URL-validation tests, builds the relay container, and attempts a PSPSDK build. If the PSP build succeeds, `EBOOT.PBP` is uploaded as an Actions artifact.
 
 ## License
 
