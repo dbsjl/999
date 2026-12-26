@@ -36,7 +36,7 @@ jobs:
             -v "$PWD:/project" \
             -w /project \
             ghcr.io/pspdev/pspsdk:latest \
-            sh -lc 'SDK_MAK="$(find / -path "*/lib/build.mak" -print -quit 2>/dev/null)"; echo "PSPSDK build file: $SDK_MAK"; test -n "$SDK_MAK"; SDK_DIR="${SDK_MAK%/lib/build.mak}"; make clean; make PSPSDK="$SDK_DIR"'
+            sh -lc 'SDK_MAK="$(find / -path "*/lib/build.mak" -print -quit 2>/dev/null)"; PSP_GCC="$(find / -type f -name psp-gcc -print -quit 2>/dev/null)"; echo "PSPSDK build file: $SDK_MAK"; echo "PSP compiler: $PSP_GCC"; test -n "$SDK_MAK" && test -n "$PSP_GCC"; SDK_DIR="${SDK_MAK%/lib/build.mak}"; PSP_BIN="$(dirname "$PSP_GCC")"; export PATH="$PSP_BIN:$PATH"; make PSPSDK="$SDK_DIR" clean; make PSPSDK="$SDK_DIR"'
       - name: Upload EBOOT.PBP
         uses: actions/upload-artifact@v4
         with:
